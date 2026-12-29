@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[french]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theoreme}{Théorème}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemme}{Lemme}
+\newcommand{\R}{\mathbb{R}}\newcommand{\E}{\mathbb{E}}\renewcommand{\P}{\mathbb{P}}
+\newcommand{\ps}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\Var}{Var}
+\title{La loi du demi-cercle de Wigner :\\ preuve par les moments et détection d'un signal}
+\author{Zyade Mziouid\\ \small Télécom SudParis (2A) et M1 MFA, Université Paris Cité}
+\date{Décembre 2026}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+Les valeurs propres d'une grande matrice symétrique à coefficients aléatoires se répartissent selon une loi universelle, le demi-cercle, quelle que soit la loi des coefficients. Ce rapport en donne une preuve complète par la méthode des moments, qui ramène le problème au comptage d'arbres. Il étudie ensuite ce qui se passe lorsqu'un signal de rang 1 et de force $\theta$ est ajouté au bruit : la plus grande valeur propre ne le révèle que si $\theta>1$. Des simulations confirment les limites et mesurent les vitesses de convergence.
+\end{abstract}
+
+\section{Énoncé}
+Soit $W=(W_{ij})_{1\le i,j\le n}$ une matrice symétrique réelle dont les coefficients $(W_{ij})_{i\le j}$ sont indépendants. Ceux hors de la diagonale ont la même loi, centrée et de variance 1. Ceux de la diagonale ont une même loi centrée. Les deux lois ne dépendent pas de $n$ et ont tous leurs moments finis. On note
+\[X=\frac{W}{\sqrt n},\qquad \mu_n=\frac1n\sum_{i=1}^n\delta_{\lambda_i(X)},\qquad \rho(x)=\frac{1}{2\pi}\sqrt{4-x^2}\;\mathbf 1_{[-2,2]}(x).\]
+La normalisation est naturelle : $\frac1n\Tr X^2=\frac1{n^2}\sum_{i,j}W_{ij}^2\to1$, donc les valeurs propres sont d'ordre 1.
+
+\begin{theoreme}[Wigner \cite{wigner}]\label{th:wigner}
+Pour toute fonction $f$ continue et bornée, $\int f\,d\mu_n\to\int f\rho\,dx$ en probabilité.
+\end{theoreme}
+
+L'idée est de comparer les moments. Ceux de $\mu_n$ sont des traces,
+\begin{equation}\label{eq:trace}
+\int x^k\,d\mu_n=\frac1n\Tr X^k=\frac{1}{n^{1+k/2}}\sum_{i_1,\dots,i_k}W_{i_1i_2}W_{i_2i_3}\cdots W_{i_ki_1},
+\end{equation}
+et chaque terme se lit comme une marche fermée $i_1\to i_2\to\dots\to i_k\to i_1$ sur les sommets $\{1,\dots,n\}$.
+
+\section{Preuve par les moments}
+On note $C_p=\frac1{p+1}\binom{2p}{p}$ le $p$-ième nombre de Catalan. Il compte les \emph{chemins de Dyck} : les chemins de $2p$ pas $\pm1$ qui partent de 0, y reviennent et restent positifs ou nuls.
+
+\begin{proposition}\label{prop:catalan}
+Les moments impairs de $\rho$ sont nuls, et $\int x^{2p}\rho(x)\,dx=C_p$.
+\end{proposition}
+\begin{proof}
+Les moments impairs sont nuls par symétrie. Avec $x=2\sin t$, on a $\rho(x)\,dx=\frac2\pi\cos^2t\,dt$. Posons $I_p=\int_{-\pi/2}^{\pi/2}\sin^{2p}t\,dt$. Les intégrales de Wallis donnent $I_p=\frac{\pi}{4^p}\binom{2p}p$ et $I_{p+1}=\frac{2p+1}{2p+2}I_p$, donc
+\[\int x^{2p}\rho\,dx=\frac{2\cdot4^p}{\pi}(I_p-I_{p+1})=\frac{2\cdot4^p}{\pi}\cdot\frac{I_p}{2p+2}=\frac1{p+1}\binom{2p}p.\qedhere\]
+\end{proof}
+
+À une marche fermée $\mathbf i=(i_1,\dots,i_k)$, on associe le graphe $G(\mathbf i)$ formé de ses sommets et de ses arêtes distinctes (boucles comprises). Il est connexe. Rappelons qu'un graphe connexe à $a$ arêtes a au plus $a+1$ sommets, avec égalité si et seulement si c'est un arbre.
+
+\begin{lemme}\label{lem:marches}
+Soit $\mathbf i$ une marche fermée de $k$ pas dont chaque arête est parcourue au moins deux fois.
+\begin{enumerate}
+\item Elle visite au plus $k/2+1$ sommets.
+\item Si $k=2p$ et si elle en visite $p+1$, alors $G(\mathbf i)$ est un arbre dont chaque arête est parcourue exactement deux fois, une fois dans chaque sens.
+\item Il y a exactement $C_p\,n(n-1)\cdots(n-p)$ marches du type 2.
+\end{enumerate}
+\end{lemme}
+\begin{proof}
+\emph{1.} Il y a au plus $k/2$ arêtes distinctes, donc au plus $k/2+1$ sommets.
+
+\emph{2.} Il y a égalité partout : $p$ arêtes distinctes, chacune parcourue exactement deux fois, et $G(\mathbf i)$ est un arbre. Retirer une arête d'un arbre le coupe en deux. Une marche fermée qui traverse cette arête doit donc la retraverser dans l'autre sens.
+
+\emph{3.} On associe à la marche un chemin de $\pm1$ : $+1$ quand elle emprunte une arête pour la première fois, $-1$ quand elle l'emprunte pour la seconde. À chaque instant, la hauteur est la distance au point de départ dans l'arbre : c'est donc un chemin de Dyck. Réciproquement, un chemin de Dyck détermine la marche dès qu'on connaît les étiquettes des sommets dans leur ordre d'apparition : un pas $+1$ mène à un sommet nouveau, un pas $-1$ ramène au sommet précédent (le parent). Il y a $C_p$ chemins et $n(n-1)\cdots(n-p)$ choix de $p+1$ étiquettes distinctes ordonnées.
+\end{proof}
+
+\begin{proposition}\label{prop:moments}
+Pour tout $k$, $\frac1n\Tr X^k$ converge en probabilité vers $m_k:=\int x^k\rho\,dx$.
+\end{proposition}
+\begin{proof}
+\emph{Espérance.} On prend l'espérance dans \eqref{eq:trace}. Si une arête n'est parcourue qu'une fois, le terme est nul, par indépendance et centrage. Les autres termes sont bornés par une constante $B_k$ ne dépendant que de $k$ et des moments des coefficients (inégalité de Hölder). Pour $v$ fixé, il y a au plus $c_kn^v$ marches à $v$ sommets, où $c_k$ ne dépend que de $k$.
+\begin{itemize}
+\item Si $k$ est impair, le lemme \ref{lem:marches} donne $v\le\frac{k+1}2$, donc $\E[\frac1n\Tr X^k]=O(n^{-1/2})\to0=m_k$.
+\item Si $k=2p$, les marches à $v\le p$ sommets contribuent en $O(1/n)$. Celles à $p+1$ sommets contribuent chacune pour $\prod\E[W_{ij}^2]=1$, car un arbre n'a pas de boucle. Au total,
+\[\E\Big[\frac1n\Tr X^{2p}\Big]=C_p\,\frac{n(n-1)\cdots(n-p)}{n^{p+1}}+O\Big(\frac1n\Big)\longrightarrow C_p=m_{2p}.\]
+\end{itemize}
+
+\emph{Variance.} Notons $W_{\mathbf i}$ le produit associé à la marche $\mathbf i$. Alors
+\[\Var\Big(\frac1n\Tr X^k\Big)=\frac1{n^{2+k}}\sum_{\mathbf i,\mathbf j}\big(\E[W_{\mathbf i}W_{\mathbf j}]-\E[W_{\mathbf i}]\E[W_{\mathbf j}]\big).\]
+Un terme non nul exige que $\mathbf i$ et $\mathbf j$ aient une arête commune (sinon il y a indépendance) et que chaque arête de $G(\mathbf i)\cup G(\mathbf j)$ soit parcourue au moins deux fois au total. Ce graphe est alors connexe, avec au plus $k$ arêtes pour $2k$ pas, donc au plus $k+1$ sommets. Il y a $O(n^{k+1})$ termes de ce type, tous bornés, et la variance est en $O(1/n)$. L'inégalité de Bienaymé-Tchebychev conclut.
+\end{proof}
+
+\begin{proof}[Fin de la preuve du théorème \ref{th:wigner}]
+Soient $f$ continue bornée et $\varepsilon>0$. Par le théorème de Weierstrass, il existe un polynôme $P$ tel que $|f-P|\le\varepsilon$ sur $[-3,3]$. Comme $\rho$ est portée par $[-2,2]$,
+\[\Big|\int f\,d\mu_n-\int f\rho\Big|\le\Big|\int P\,d\mu_n-\int P\rho\Big|+2\varepsilon+\int_{|x|>3}(|f|+|P|)\,d\mu_n .\]
+Le premier terme tend vers 0 en probabilité par la proposition \ref{prop:moments}. Pour le dernier, on a $|f|+|P|\le c\,|x|^{D}$ sur $\{|x|>3\}$ pour un entier $D$ et une constante $c$. Pour tout $q$ avec $2q\ge D$,
+\[\int_{|x|>3}|x|^D\,d\mu_n\le3^{D-2q}\int x^{2q}\,d\mu_n\longrightarrow3^{D-2q}C_q\le3^D\Big(\frac49\Big)^q\quad\text{en probabilité},\]
+car $C_q\le4^q$. On choisit $q$ assez grand pour que cette borne soit inférieure à $\varepsilon/c$.
+\end{proof}
+
+\paragraph{Sur les hypothèses.} Une variance finie suffit en fait : on s'y ramène en tronquant les coefficients \cite{agz}. En revanche, si la variance est infinie, la limite n'est plus le demi-cercle \cite{ba}.
+
+\section{Détecter un signal dans le bruit}
+On observe $Y=X+\theta\,vv^\top$, où $v$ est un vecteur unitaire inconnu, $\theta>0$ et $X$ un bruit. Peut-on retrouver $v$ avec le vecteur propre principal de $Y$ ? On suppose ici $X$ gaussienne et invariante par rotation (GOE : variance $1/n$ hors diagonale, $2/n$ sur la diagonale), et $v$ indépendant de $X$. On admet le résultat suivant sur le bord du spectre \cite{baiyin} : $\lambda_{\max}(X)\to2$ en probabilité.
+
+\begin{theoreme}\label{th:bbp}
+En probabilité, $\lambda_{\max}(Y)\to\theta+\frac1\theta$ si $\theta>1$, et $\lambda_{\max}(Y)\to2$ si $\theta\le1$. De plus, si $\theta>1$ et si $u$ est un vecteur propre unitaire associé, $\ps vu^2\to1-\frac1{\theta^2}$.
+\end{theoreme}
+
+Ce type de transition est dû à Baik, Ben Arous et Péché \cite{bbp} pour les matrices de covariance. Les perturbations additives, comme ici, sont étudiées dans un cadre plus général dans \cite{peche,feral,bgn}. Voici une preuve directe pour la GOE.
+
+\begin{lemme}\label{lem:g}
+Pour $\lambda>2$, $g(\lambda):=\int\frac{\rho(x)}{\lambda-x}dx=\frac{\lambda-\sqrt{\lambda^2-4}}2$. La fonction $g$ est une bijection décroissante de $]2,\infty[$ sur $]0,1[$, elle vérifie $g^2-\lambda g+1=0$, et $g(\theta+\frac1\theta)=\frac1\theta$ pour $\theta>1$.
+\end{lemme}
+\begin{proof}
+On développe : $g(\lambda)=\sum_pC_p\lambda^{-2p-1}$. La série génératrice $\sum_pC_pz^p=\frac{1-\sqrt{1-4z}}{2z}$ en $z=\lambda^{-2}$ donne la formule, puis l'équation. De cette équation on tire $\lambda=g+\frac1g$, qui est décroissante en $g\in\,]0,1[$ et d'image $]2,\infty[$. La valeur en $\theta+\frac1\theta$ en découle.
+\end{proof}
+
+\begin{proof}[Preuve du théorème \ref{th:bbp}]
+\emph{Équation.} Par invariance par rotation, on peut supposer $v$ uniforme sur la sphère et indépendant de $X$. Pour $\lambda>\lambda_{\max}(X)$, posons $h_n(\lambda)=v^\top(\lambda-X)^{-1}v$. Comme
+\[\det(\lambda-Y)=\det(\lambda-X)\,\big(1-\theta h_n(\lambda)\big),\]
+les valeurs propres de $Y$ supérieures à $\lambda_{\max}(X)$ sont les solutions de $h_n(\lambda)=1/\theta$. Presque sûrement, $h_n$ décroît strictement de $+\infty$ à 0 sur $]\lambda_{\max}(X),\infty[$. Il y a donc une unique solution $z_n$, et $z_n=\lambda_{\max}(Y)$.
+
+\emph{Limite de $h_n$.} Fixons $\lambda>2$ et $\eta>0$ avec $2+2\eta<\lambda$. Avec une probabilité tendant vers 1, $\lambda_{\max}(X)\le2+\eta$. Sur cet événement, $A=(\lambda-X)^{-1}$ vérifie $\|A\|\le1/\eta$. Pour $v$ uniforme sur la sphère et indépendant de $A$,
+\[\E[v^\top Av\,|\,A]=\frac{\Tr A}n,\qquad\Var(v^\top Av\,|\,A)=\frac{2}{n(n+2)}\Big(\Tr A^2-\frac{(\Tr A)^2}n\Big)\le\frac{2\|A\|^2}{n}.\]
+Donc $h_n(\lambda)-\frac1n\Tr(\lambda-X)^{-1}\to0$. Le théorème \ref{th:wigner}, appliqué à $x\mapsto1/(\lambda-\min(x,2+\eta))$, donne enfin $h_n(\lambda)\to g(\lambda)$ en probabilité.
+
+\emph{Valeur propre.} Si $\theta>1$, soit $\lambda_\theta=\theta+\frac1\theta>2$, de sorte que $g(\lambda_\theta)=\frac1\theta$. Pour $\varepsilon>0$ petit, $h_n(\lambda_\theta\pm\varepsilon)\to g(\lambda_\theta\pm\varepsilon)$, valeurs situées strictement de part et d'autre de $\frac1\theta$. Par monotonie, $|z_n-\lambda_\theta|<\varepsilon$ avec une probabilité tendant vers 1. Si $\theta\le1$, alors $h_n(2+\varepsilon)\to g(2+\varepsilon)<1\le\frac1\theta$, donc $z_n<2+\varepsilon$ avec une probabilité tendant vers 1. Et $z_n\ge\lambda_{\max}(X)\to2$.
+
+\emph{Vecteur propre.} De $(z_n-X)u=\theta\ps vu v$, on tire que $u$ est colinéaire à $(z_n-X)^{-1}v$, d'où
+\[\ps vu^2=\frac{h_n(z_n)^2}{v^\top(z_n-X)^{-2}v}=\frac{1}{\theta^2\,\big(-h_n'(z_n)\big)}.\]
+Les fonctions $h_n$ sont convexes et convergent simplement vers $g$, qui est dérivable. Leurs dérivées convergent donc localement uniformément (quitte à extraire des sous-suites convergeant presque sûrement), et $h_n'(z_n)\to g'(\lambda_\theta)$. En dérivant $g^2-\lambda g+1=0$, on obtient $g'=\frac{g}{2g-\lambda}$, soit $g'(\lambda_\theta)=\frac{1/\theta}{1/\theta-\theta}=-\frac1{\theta^2-1}$. Finalement, $\ps vu^2\to\frac{\theta^2-1}{\theta^2}$.
+\end{proof}
+
+\section{Simulations}
+\paragraph{Universalité.} La figure \ref{fig:univ} montre le spectre d'\emph{une seule} matrice de taille 2000 pour quatre lois de coefficients. Les trois premières, de variance 1, donnent le même demi-cercle, avec une distance de Kolmogorov d'environ $0{,}0016$. La quatrième (Student à 1,5 degré de liberté) est de variance infinie : le théorème ne s'applique plus, et la distance vaut $0{,}08$.
+\begin{figure}[!htb]\centering
+\includegraphics[width=.76\linewidth]{figures/fig1_universalite.png}
+\caption{Valeurs propres d'une matrice $2000\times2000$. Dans le dernier cas, le spectre est mis à l'échelle pour que la médiane de $|x|$ soit celle du demi-cercle ; 4,4\,\% des valeurs propres sortent du cadre.}\label{fig:univ}
+\end{figure}
+
+\paragraph{Moments.} Les moments empiriques approchent les nombres de Catalan (table \ref{tab:mom}). Pour $k=4$ et des coefficients $\pm1$, un calcul direct donne exactement $\E[\frac1n\Tr X^4]=2-\frac1n$, soit 1,980, 1,995 et 1,999 : les simulations concordent, aux fluctuations près, et l'écart à la limite est bien en $O(1/n)$ comme dans la preuve.
+\begin{table}[!htb]\centering\small
+\begin{tabular}{lrrrr}\toprule
+& $k=2$ & $k=4$ & $k=6$ & $k=8$\\\midrule
+$n=50$ & 1 & 1,982 & 4,914 & 13,676\\
+$n=200$ & 1 & 1,993 & 4,964 & 13,854\\
+$n=800$ & 1 & 1,999 & 4,997 & 13,990\\\midrule
+Catalan & 1 & 2 & 5 & 14\\\bottomrule
+\end{tabular}
+\caption{Moyenne de $\frac1n\Tr X^k$ sur 100 matrices à coefficients $\pm1$ (pour $k=2$, le moment vaut exactement 1).}\label{tab:mom}
+\end{table}
+
+\paragraph{Vitesse.} La distance de Kolmogorov entre $\mu_n$ et le demi-cercle décroît avec une pente comprise entre $-0{,}84$ et $-0{,}86$ selon la loi (figure \ref{fig:vit}). C'est bien plus rapide que le $n^{-1/2}$ qu'on aurait avec $n$ points indépendants : les valeurs propres se repoussent et se répartissent très régulièrement. À titre de comparaison, une décroissance en $\frac{\log n}n$ aurait une pente apparente de $-0{,}82$ sur cette plage.
+\begin{figure}[!htb]\centering
+\includegraphics[width=.7\linewidth]{figures/fig2_vitesse.png}
+\caption{Distance de Kolmogorov au demi-cercle (moyenne sur 20 matrices).}\label{fig:vit}
+\end{figure}
+
+\paragraph{Bord du spectre.} L'écart-type de $\lambda_{\max}(X)$ décroît avec une pente de $-0{,}66$ (figure \ref{fig:bord}). La théorie de Tracy et Widom \cite{tw}, admise ici, prévoit des fluctuations en $n^{-2/3}$, et non en $n^{-1/2}$ comme dans le théorème central limite. La constante concorde aussi : l'écart-type multiplié par $n^{2/3}$ reste entre 1,22 et 1,31, pour une valeur théorique de 1,27.
+\begin{figure}[!htb]\centering
+\includegraphics[width=.7\linewidth]{figures/fig3_bord.png}
+\caption{Fluctuations de la plus grande valeur propre (GOE, 300 matrices par taille).}\label{fig:bord}
+\end{figure}
+
+\paragraph{Détection.} La figure \ref{fig:signal} illustre le théorème \ref{th:bbp}. En dessous de $\theta=1$, la plus grande valeur propre reste collée à 2 et son vecteur propre n'apprend presque rien sur $v$. Au-dessus, elle se détache et l'alignement croît vite. Pour $n=1000$, la transition est lissée autour du seuil, où la dispersion entre tirages est la plus forte.
+\begin{figure}[!htb]\centering
+\includegraphics[width=.84\linewidth]{figures/fig4_signal.png}
+\caption{Transition de phase pour $Y=X+\theta vv^\top$ ($n=1000$, 20 tirages par valeur de $\theta$).}\label{fig:signal}
+\end{figure}
+
+\section{Limites et suite}
+Deux résultats sont admis : la convergence $\lambda_{\max}(X)\to2$ et la loi de Tracy-Widom. La preuve du théorème \ref{th:bbp} utilise l'invariance par rotation de la GOE. Pour d'autres lois, le vecteur $v$ peut jouer un rôle : si $v$ est concentré sur une coordonnée, par exemple, les fluctuations de $\lambda_{\max}(Y)$ dépendent de la loi des coefficients. Enfin, l'absence d'alignement pour $\theta\le1$ est observée mais pas démontrée ici.
+
+Deux prolongements sont naturels. Le premier est de démontrer $\lambda_{\max}(X)\to2$ avec la même méthode, en laissant $k$ croître avec $n$. Le second est de passer aux matrices de covariance $\frac1nZ^\top Z$, où la loi de Marchenko et Pastur remplace le demi-cercle : le théorème \ref{th:bbp} y devient un seuil de détection pour l'analyse en composantes principales.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{wigner} E. Wigner. \emph{On the distribution of the roots of certain symmetric matrices}. Annals of Mathematics 67, 1958.
+\bibitem{agz} G. Anderson, A. Guionnet, O. Zeitouni. \emph{An Introduction to Random Matrices}. Cambridge University Press, 2010.
+\bibitem{ba} G. Ben Arous, A. Guionnet. \emph{The spectrum of heavy tailed random matrices}. Comm. Math. Phys. 278, 2008.
+\bibitem{baiyin} Z. Bai, Y. Yin. \emph{Necessary and sufficient conditions for almost sure convergence of the largest eigenvalue of a Wigner matrix}. Annals of Probability 16, 1988.
+\bibitem{tw} C. Tracy, H. Widom. \emph{On orthogonal and symplectic matrix ensembles}. Comm. Math. Phys. 177, 1996.
+\bibitem{bbp} J. Baik, G. Ben Arous, S. Péché. \emph{Phase transition of the largest eigenvalue for nonnull complex sample covariance matrices}. Annals of Probability 33, 2005.
+\bibitem{peche} S. Péché. \emph{The largest eigenvalue of small rank perturbations of Hermitian random matrices}. Probab. Theory Related Fields 134, 2006. \href{https://arxiv.org/abs/math/0411487}{arXiv:math/0411487}.
+\bibitem{feral} D. Féral, S. Péché. \emph{The largest eigenvalue of rank one deformation of large Wigner matrices}. Comm. Math. Phys. 272, 2007. \href{https://arxiv.org/abs/math/0605624}{arXiv:math/0605624}.
+\bibitem{bgn} F. Benaych-Georges, R. R. Nadakuditi. \emph{The eigenvalues and eigenvectors of finite, low rank perturbations of large random matrices}. Advances in Mathematics 227, 2011. \href{https://arxiv.org/abs/0910.2120}{arXiv:0910.2120}.
+\end{thebibliography}
+\end{document}
